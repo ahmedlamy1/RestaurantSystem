@@ -1,0 +1,33 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using RestaurantSystem.API.Services;
+
+namespace RestaurantSystem.API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class UploadController : ControllerBase
+    {
+        private readonly FileUploadService _fileUploadService;
+
+        public UploadController(FileUploadService fileUploadService)
+        {
+            _fileUploadService = fileUploadService;
+        }
+
+        [HttpPost("image")]
+        public async Task<IActionResult> UploadImage(IFormFile file)
+        {
+            try
+            {
+                var imageUrl = await _fileUploadService.UploadImageAsync(file);
+                return Ok(new { imageUrl });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+    }
+}
